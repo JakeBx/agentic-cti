@@ -5,7 +5,11 @@ from typing import List, Dict, Any
 from pycti import OpenCTIApiClient
 
 
-client = OpenCTIApiClient(os.environ.get("OPENCTI_URL"), os.environ.get("OPENCTI_TOKEN"))
+client = OpenCTIApiClient(
+    url=os.environ.get("OPENCTI_URL"), 
+    token=os.environ.get("OPENCTI_TOKEN"),
+    custom_headers="Request-Timeout:600"    
+)
 
 
 def todays_date() -> str:
@@ -53,12 +57,35 @@ def _postprocess_result(results: List[Dict[str, Any]], keys: List[str] = ['exter
         ]
 
 
+
+def _get_opencti_entities(entity_type: str, search_term: str, max_results: int = 50) -> List[Dict[str, Any]]:
+    """
+    Retrieves a list of entities from OpenCTI based on the specified entity type, search term, and max results.
+
+    Carefully consider search term because it is critical to the performance of returned results.
+
+
+    Args:
+        entity_type (str): The type of entity to search for (e.g., "Note", "Observable", "Campaign", etc.).
+        search_term (str, optional): The term to search for within the entities. Defaults to an empty string.
+        max_results (int, optional): The maximum number of results to return. Defaults to 50.
+
+    Returns:
+        List[Dict[str, Any]]: A list of dictionaries with entity details.
+    """
+    limit = min(1_000, max_results)
+    filters = _filter_factory(entity_type=entity_type)
+    results = client.stix_core_object.list(search=search_term, first=limit, filters=filters)
+    entities_list = _postprocess_result(results)
+    
+    return entities_list
+
+
 def get_opencti_systems() -> List[Dict[str, Any]]:
     """
-    Retrieves a list of systems from OpenCTI.
+    Retrieves a list of systems from OpenCTI. Only includes systems entered by the organization.
 
-    This function queries the OpenCTI API for entities of type 'System' and returns a list of dictionaries,
-    each containing the external references, name, and description of a system.
+    Not searchable, will only provide the systems as they are stored in OpenCTI.
 
     Returns:
         List[Dict[str, Any]]: A list of dictionaries with system details.
@@ -70,28 +97,11 @@ def get_opencti_systems() -> List[Dict[str, Any]]:
     return systems_list
 
 
-def get_opencti_entities(entity_type: str, search_term: str = "", max_results: int = 50) -> List[Dict[str, Any]]:
-    """
-    Retrieves a list of entities from OpenCTI based on the specified entity type, search term, and max results.
-
-    Args:
-        entity_type (str): The type of entity to search for (e.g., "Note", "Observable", "Campaign", etc.).
-        search_term (str, optional): The term to search for within the entities. Defaults to an empty string.
-        max_results (int, optional): The maximum number of results to return. Defaults to 50.
-
-    Returns:
-        List[Dict[str, Any]]: A list of dictionaries with entity details.
-    """
-    filters = _filter_factory(entity_type=entity_type)
-    results = client.stix_core_object.list(search=search_term, first=max_results, filters=filters)
-    entities_list = _postprocess_result(results)
-    
-    return entities_list
-
-
 def get_opencti_notes(search_term: str = "", max_results: int = 50) -> List[Dict[str, Any]]:
     """
     Retrieves a list of notes from OpenCTI.
+
+    Carefully consider search term because it is critical to the performance of returned results.
 
     Args:
         search_term (str, optional): The term to search for within the notes. Defaults to an empty string.
@@ -100,12 +110,14 @@ def get_opencti_notes(search_term: str = "", max_results: int = 50) -> List[Dict
     Returns:
         List[Dict[str, Any]]: A list of dictionaries with note details.
     """
-    return get_opencti_entities(entity_type="Note", search_term=search_term, max_results=max_results)
+    return _get_opencti_entities(entity_type="Note", search_term=search_term, max_results=max_results)
 
 
 def get_opencti_observables(search_term: str = "", max_results: int = 50) -> List[Dict[str, Any]]:
     """
     Retrieves a list of observables from OpenCTI.
+
+    Carefully consider search term because it is critical to the performance of returned results.
 
     Args:
         search_term (str, optional): The term to search for within the observables. Defaults to an empty string.
@@ -114,12 +126,14 @@ def get_opencti_observables(search_term: str = "", max_results: int = 50) -> Lis
     Returns:
         List[Dict[str, Any]]: A list of dictionaries with observable details.
     """
-    return get_opencti_entities(entity_type="Observable", search_term=search_term, max_results=max_results)
+    return _get_opencti_entities(entity_type="Observable", search_term=search_term, max_results=max_results)
 
 
 def get_opencti_campaigns(search_term: str = "", max_results: int = 50) -> List[Dict[str, Any]]:
     """
     Retrieves a list of campaigns from OpenCTI.
+
+    Carefully consider search term because it is critical to the performance of returned results.
 
     Args:
         search_term (str, optional): The term to search for within the campaigns. Defaults to an empty string.
@@ -128,12 +142,15 @@ def get_opencti_campaigns(search_term: str = "", max_results: int = 50) -> List[
     Returns:
         List[Dict[str, Any]]: A list of dictionaries with campaign details.
     """
-    return get_opencti_entities(entity_type="Campaign", search_term=search_term, max_results=max_results)
+    return _get_opencti_entities(entity_type="Campaign", search_term=search_term, max_results=max_results)
 
 
 def get_opencti_malwares(search_term: str = "", max_results: int = 50) -> List[Dict[str, Any]]:
     """
     Retrieves a list of malwares from OpenCTI.
+
+    Carefully consider search term because it is critical to the performance of returned results.
+
 
     Args:
         search_term (str, optional): The term to search for within the malwares. Defaults to an empty string.
@@ -142,12 +159,14 @@ def get_opencti_malwares(search_term: str = "", max_results: int = 50) -> List[D
     Returns:
         List[Dict[str, Any]]: A list of dictionaries with malware details.
     """
-    return get_opencti_entities(entity_type="Malware", search_term=search_term, max_results=max_results)
+    return _get_opencti_entities(entity_type="Malware", search_term=search_term, max_results=max_results)
 
 
 def get_opencti_tools(search_term: str = "", max_results: int = 50) -> List[Dict[str, Any]]:
     """
     Retrieves a list of tools from OpenCTI.
+
+    Carefully consider search term because it is critical to the performance of returned results.
 
     Args:
         search_term (str, optional): The term to search for within the tools. Defaults to an empty string.
@@ -156,12 +175,14 @@ def get_opencti_tools(search_term: str = "", max_results: int = 50) -> List[Dict
     Returns:
         List[Dict[str, Any]]: A list of dictionaries with tool details.
     """
-    return get_opencti_entities(entity_type="Tool", search_term=search_term, max_results=max_results)
+    return _get_opencti_entities(entity_type="Tool", search_term=search_term, max_results=max_results)
 
 
 def get_opencti_vulnerabilities(search_term: str = "", max_results: int = 50) -> List[Dict[str, Any]]:
     """
     Retrieves a list of vulnerabilities from OpenCTI.
+
+    Carefully consider search term because it is critical to the performance of returned results.
 
     Args:
         search_term (str, optional): The term to search for within the vulnerabilities. Defaults to an empty string.
@@ -170,12 +191,14 @@ def get_opencti_vulnerabilities(search_term: str = "", max_results: int = 50) ->
     Returns:
         List[Dict[str, Any]]: A list of dictionaries with vulnerability details.
     """
-    return get_opencti_entities(entity_type="Vulnerability", search_term=search_term, max_results=max_results)
+    return _get_opencti_entities(entity_type="Vulnerability", search_term=search_term, max_results=max_results)
 
 
 def get_opencti_attack_patterns(search_term: str = "", max_results: int = 50) -> List[Dict[str, Any]]:
     """
     Retrieves a list of attack patterns from OpenCTI.
+
+    Carefully consider search term because it is critical to the performance of returned results.
 
     Args:
         search_term (str, optional): The term to search for within the attack patterns. Defaults to an empty string.
@@ -184,12 +207,30 @@ def get_opencti_attack_patterns(search_term: str = "", max_results: int = 50) ->
     Returns:
         List[Dict[str, Any]]: A list of dictionaries with attack pattern details.
     """
-    return get_opencti_entities(entity_type="Attack-Pattern", search_term=search_term, max_results=max_results)
+    return _get_opencti_entities(entity_type="Attack-Pattern", search_term=search_term, max_results=max_results)
+
+
+def get_opencti_intrusion_sets(search_term: str = "", max_results: int = 50) -> List[Dict[str, Any]]:
+    """
+    Retrieves a list of intrusion sets from OpenCTI.
+
+    Carefully consider search term because it is critical to the performance of returned results.
+
+    Args:
+        search_term (str, optional): The term to search for within the intrusion sets. Defaults to an empty string.
+        max_results (int, optional): The maximum number of results to return. Defaults to 50.
+
+    Returns:
+        List[Dict[str, Any]]: A list of dictionaries with intrusion set details.
+    """
+    return _get_opencti_entities(entity_type="Intrusion-Set", search_term=search_term, max_results=max_results)
 
 
 def get_opencti_courses_of_action(search_term: str = "", max_results: int = 50) -> List[Dict[str, Any]]:
     """
     Retrieves a list of courses of action from OpenCTI.
+
+    Carefully consider search term because it is critical to the performance of returned results.
 
     Args:
         search_term (str, optional): The term to search for within the courses of action. Defaults to an empty string.
@@ -198,17 +239,19 @@ def get_opencti_courses_of_action(search_term: str = "", max_results: int = 50) 
     Returns:
         List[Dict[str, Any]]: A list of dictionaries with course of action details.
     """
-    return get_opencti_entities(entity_type="Course-Of-Action", search_term=search_term, max_results=max_results)
+    return _get_opencti_entities(entity_type="Course-Of-Action", search_term=search_term, max_results=max_results)
 
 
-def search_opencti_reports(search_term: str, n_days: int = 30, limit: int = 100) -> List[Dict[str, Any]]:
+def get_opencti_reports(search_term: str, n_days: int = 30, limit: int = 100) -> List[Dict[str, Any]]:
     """
-    Perform a global search in OpenCTI for STIX core objects based on a search term and time frame.
+    Performs a search for OpenCTI reports within a timeframe. Ordered by text similarity.
+
+    Carefully consider search term because it is critical to the performance of returned results.
 
     Args:
         search_term (str): The term to search for in STIX core objects.
         n_days (int, optional): The number of previous days to search for STIX core objects. Defaults to 30.
-        limit (int, optional): The maximum number of results to return. Defaults to 100. Maximum 5,000.
+        limit (int, optional): The maximum number of results to return. Defaults to 100. Maximum 1,000.
 
     Returns:
         List[dict]: A list of dictionaries with relevant STIX core object keys.
@@ -244,7 +287,7 @@ def get_url_html(url: str) -> str:
     
 
 cti_tools = [
-    get_opencti_entities,
+    get_opencti_systems,
     get_opencti_notes,
     get_opencti_observables,
     get_opencti_campaigns,
@@ -253,6 +296,7 @@ cti_tools = [
     get_opencti_vulnerabilities,
     get_opencti_attack_patterns,
     get_opencti_courses_of_action,
-    search_opencti_reports,
-    get_url_html
+    get_opencti_reports,
+    get_url_html,
+    get_opencti_intrusion_sets
 ]

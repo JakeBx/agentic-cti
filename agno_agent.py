@@ -10,21 +10,7 @@ from agno.tools.reasoning import ReasoningTools
 from agno.tools.thinking import ThinkingTools
 from agno.tools.crawl4ai import Crawl4aiTools
 
-from tools import (
-    todays_date,
-    get_opencti_systems,
-    get_opencti_entities,
-    get_opencti_notes,
-    get_opencti_observables,
-    get_opencti_campaigns,
-    get_opencti_malwares,
-    get_opencti_tools,
-    get_opencti_vulnerabilities,
-    get_opencti_attack_patterns,
-    get_opencti_courses_of_action,
-    search_opencti_reports,
-    get_url_html
-)
+from tools import cti_tools
 
 
 dotenv.load_dotenv()
@@ -37,22 +23,7 @@ if __name__ == "__main__":
     )
     agent = Agent(
         model=model,
-        tools=[
-            ThinkingTools(add_instructions=True),
-            todays_date,
-            get_opencti_systems,
-            get_opencti_entities,
-            get_opencti_notes,
-            get_opencti_observables,
-            get_opencti_campaigns,
-            get_opencti_malwares,
-            get_opencti_tools,
-            get_opencti_vulnerabilities,
-            get_opencti_attack_patterns,
-            get_opencti_courses_of_action,
-            search_opencti_reports,
-            get_url_html
-        ],
+        tools=cti_tools,
         instructions=[
             "You are an expert threat intelligence analysts"
             "You are an expert in using the OpenCTI cyber threat intelligence platform",

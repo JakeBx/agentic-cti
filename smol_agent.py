@@ -1,5 +1,5 @@
 import os
-from smolagents import CodeAgent, OpenAIServerModel, WebSearchTool, LogLevel, tool
+from smolagents import CodeAgent, OpenAIServerModel, WebSearchTool, LogLevel, tool, GradioUI, InferenceClientModel
 
 from tools import cti_tools
 
@@ -8,21 +8,20 @@ dotenv.load_dotenv()
 
 
 llm_model = OpenAIServerModel(
-    model_id="Qwen/Qwen3-235B-A22B-fp8-tput",
-    api_base="https://api.together.xyz/v1/", # Leave this blank to query OpenAI servers.
-    api_key=os.environ["TOGETHER_API_KEY"], # Switch to the API key for the server you're targeting.
+    # model_id="Qwen/Qwen3-235B-A22B-fp8-tput",
+    model_id="Qwen/Qwen2.5-Coder-32B-Instruct",
+    api_base="https://api.together.xyz/v1/", 
+    api_key=os.environ["TOGETHER_API_KEY"],
 )
+
 
 agent = CodeAgent(
     model=llm_model,
     tools=[tool(t) for t in cti_tools],
     verbosity_level=LogLevel.DEBUG,
+    # add_base_tools=True,
+    # planning_interval=3,
 )
 
-if __name__ == "__main__":
-    user_request = "Of the systems I am running, what have had threat intelligence reported on them in the last 30 days? Provide a summary of what was reported and assess the criticality of the potential vulnerabilities. Write a one page report in markdown format."
-    response = agent.run(user_request)
-    
-    print("\n--- Agent Response ---")
-    print(response)
-    print("--- End of Response ---")
+if __name__ == "__main__":  
+    GradioUI(agent).launch(share=False)
