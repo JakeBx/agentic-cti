@@ -1,21 +1,7 @@
 import os
 from smolagents import CodeAgent, OpenAIServerModel, WebSearchTool, LogLevel, tool
 
-from tools import (
-    todays_date,
-    get_opencti_systems,
-    get_opencti_entities,
-    get_opencti_notes,
-    get_opencti_observables,
-    get_opencti_campaigns,
-    get_opencti_malwares,
-    get_opencti_tools,
-    get_opencti_vulnerabilities,
-    get_opencti_attack_patterns,
-    get_opencti_courses_of_action,
-    search_opencti_reports,
-    get_url_html
-)
+from tools import cti_tools
 
 import dotenv
 dotenv.load_dotenv()
@@ -27,26 +13,9 @@ llm_model = OpenAIServerModel(
     api_key=os.environ["TOGETHER_API_KEY"], # Switch to the API key for the server you're targeting.
 )
 
-# List of tools the agent can use
-# tools = [query_opencti_malware, query_opencti_reports, query_opencti_indicators, query_opencti_vulnerabilities, todays_date, WebSearchTool()]
-avaialable_tools = [todays_date,
-    get_opencti_systems,
-    get_opencti_entities,
-    get_opencti_notes,
-    get_opencti_observables,
-    get_opencti_campaigns,
-    get_opencti_malwares,
-    get_opencti_tools,
-    get_opencti_vulnerabilities,
-    get_opencti_attack_patterns,
-    get_opencti_courses_of_action,
-    search_opencti_reports,
-    get_url_html
-]
-
 agent = CodeAgent(
     model=llm_model,
-    tools=[tool(t) for t in avaialable_tools],
+    tools=[tool(t) for t in cti_tools],
     verbosity_level=LogLevel.DEBUG,
 )
 

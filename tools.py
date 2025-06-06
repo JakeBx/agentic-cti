@@ -241,3 +241,18 @@ def get_url_html(url: str) -> str:
         return response.text
     else:
         return "Site not valid"
+    
+
+cti_tools = [
+    get_opencti_entities,
+    get_opencti_notes,
+    get_opencti_observables,
+    get_opencti_campaigns,
+    get_opencti_malwares,
+    get_opencti_tools,
+    get_opencti_vulnerabilities,
+    get_opencti_attack_patterns,
+    get_opencti_courses_of_action,
+    search_opencti_reports,
+    get_url_html
+]
