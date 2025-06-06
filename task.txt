@@ -1,0 +1,87 @@
+Agent Task: Threat Intelligence Review and Report Generation for Government Organization
+
+Objective: Generate a concise and actionable threat intelligence report focusing on the most relevant threats and recommended controls for a government organization, based on reported data from the past 12 months.
+
+Timeframe for Analysis:
+
+Start Date: 12 months prior to the current date.
+
+End Date: Current date.
+
+Data Sources for Review:
+
+All reported data within the specified timeframe.
+
+Specifically examine and correlate:
+
+Malware (e.g., families, campaigns, capabilities, C2 infrastructure)
+
+Vulnerabilities (e.g., CVEs, exploited vulnerabilities, associated attack vectors)
+
+Indicators of Compromise (IOCs) (e.g., IPs, domains, hashes, TTPs)
+
+Threat Actors and their observed activities, motivations, and targets (if available and relevant)
+
+Analysis Focus:
+
+Relevance to Government Sector: Prioritize threats, malware, vulnerabilities, and indicators that have demonstrably impacted or are highly likely to impact government entities, critical infrastructure, or have been observed in campaigns targeting public sector organizations.
+
+Severity and Impact: Assess the potential severity and impact of identified threats, considering factors like data exfiltration, service disruption, financial loss, and reputational damage.
+
+Trends and Patterns: Identify any emerging trends, recurring attack patterns, or shifts in adversary tactics over the past 12 months.
+
+Report Structure (Intelligence Report):
+
+The output should be a structured intelligence report, including the following sections:
+
+Executive Summary:
+
+Brief overview of the most significant threat intelligence findings.
+
+Key takeaways and immediate concerns for a government organization.
+
+Most Relevant Malware Analysis:
+
+Identification of top 3-5 malware families or types most relevant to the government sector.
+
+Brief description of their capabilities, common delivery methods, and observed campaigns.
+
+Associated IOCs (if applicable).
+
+Critical Vulnerabilities Overview:
+
+Highlighting 3-5 critical vulnerabilities (CVEs) that have been actively exploited or are highly impactful, particularly those affecting systems commonly found in government environments.
+
+Brief description of the vulnerability, potential impact, and observed exploitation.
+
+Key Indicators and TTPs:
+
+Summary of persistent or high-confidence IOCs and Tactics, Techniques, and Procedures (TTPs) observed targeting the government sector.
+
+Categorization by type (e.g., network, host, email).
+
+Threat Actor Insights (if applicable):
+
+Brief mention of any identified threat actors (e.g., APT groups, financially motivated actors) whose activities are particularly relevant to the government sector, including their motivations and typical targets.
+
+Recommended Controls and Mitigation Strategies:
+
+Prioritized, actionable recommendations for security controls, policies, and mitigation strategies.
+
+Recommendations should directly address the identified threats (malware, vulnerabilities, TTPs).
+
+Consider controls across various domains (e.g., network security, endpoint protection, identity and access management, vulnerability management, security awareness training, incident response planning).
+
+Emphasize controls that offer the highest return on investment for a government organization's security posture.
+
+Output Format: Markdown
+
+Instructions for Agent:
+
+Ensure all data is correlated and presented logically.
+
+Maintain a professional, objective, and concise tone.
+
+Focus on intelligence that is directly actionable for a government organization's defensive posture.
+
+If specific data points are scarce for a category, state that clearly rather than generating speculative content.
