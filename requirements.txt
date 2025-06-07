@@ -1,4 +1,5 @@
 dotenv
 pycti
-smolagents[toolkit,openai]
+smolagents[toolkit,openai,gradio]
 pytest
+wikipedia-api

@@ -1,5 +1,5 @@
 import os
-from smolagents import CodeAgent, OpenAIServerModel, LiteLLMModel, WebSearchTool, LogLevel, tool, GradioUI, InferenceClientModel
+from smolagents import CodeAgent, OpenAIServerModel, LiteLLMModel, WebSearchTool, VisitWebpageTool, WikipediaSearchTool, LogLevel, tool, GradioUI, InferenceClientModel
 
 from tools import opencti_tools
 
@@ -15,17 +15,41 @@ llm_model = OpenAIServerModel(
     api_base="https://openrouter.ai/api/v1",
     api_key=os.environ["OPENROUTER_API_KEY"],
     temperature=0.01, 
-    max_tokens=50000
+    max_tokens=10_000
 )
 
 
-agent = CodeAgent(
+cti_agent = CodeAgent(
     model=llm_model,
     tools=[tool(t) for t in opencti_tools],
     verbosity_level=LogLevel.DEBUG,
-    # add_base_tools=True,
-    # planning_interval=3,
+    name="OpenCTI_search",
+    description="Can search OpenCTI data for threat intelligence data."
 )
 
+open_source_agent = CodeAgent(
+    model=llm_model,
+    verbosity_level=LogLevel.DEBUG,
+    tools=[WebSearchTool(), WikipediaSearchTool(), VisitWebpageTool()],
+    name="internet_search",
+    description="Can ssearch the web and browse websites."
+)
+
+task_refinement = CodeAgent(
+    model=llm_model,
+    verbosity_level=LogLevel.DEBUG,
+    tools=[],
+    name="refine_task",
+    description="Can consider refining the task provided"
+)
+
+managing_agent = CodeAgent(
+    model=llm_model,
+    tools=[],
+    verbosity_level=LogLevel.DEBUG,
+    managed_agents=[cti_agent, open_source_agent]
+)
+
+
 if __name__ == "__main__":  
-    GradioUI(agent).launch(share=False)
+    GradioUI(managing_agent, reset_on_task=True).launch(server_name="0.0.0.0", share=False)

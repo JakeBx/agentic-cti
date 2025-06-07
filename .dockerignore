@@ -1,0 +1,6 @@
+.env
+__pycache__/
+*.ipynb
+.gradio
+*.log
+.DS_Store
