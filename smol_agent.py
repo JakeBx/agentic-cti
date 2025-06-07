@@ -1,7 +1,7 @@
 import os
 from smolagents import CodeAgent, OpenAIServerModel, WebSearchTool, LogLevel, tool, GradioUI, InferenceClientModel
 
-from tools import cti_tools
+from tools import opencti_tools
 
 import dotenv
 dotenv.load_dotenv()
@@ -17,7 +17,7 @@ llm_model = OpenAIServerModel(
 
 agent = CodeAgent(
     model=llm_model,
-    tools=[tool(t) for t in cti_tools],
+    tools=[tool(t) for t in opencti_tools],
     verbosity_level=LogLevel.DEBUG,
     # add_base_tools=True,
     # planning_interval=3,

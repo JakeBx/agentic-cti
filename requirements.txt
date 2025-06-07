@@ -1,3 +1,4 @@
 dotenv
 pycti
 smolagents[toolkit,openai]
+pytest
