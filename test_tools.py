@@ -1,6 +1,6 @@
 import pytest
 from unittest.mock import patch
-from tools import get_systems, search_analyses, search_techniques, search_threats, search_arsenal
+from opencti_tools import get_systems, search_analyses, search_techniques, search_threats, search_arsenal
 
 @pytest.fixture
 def mock_client():

@@ -10,7 +10,7 @@ from agno.tools.reasoning import ReasoningTools
 from agno.tools.thinking import ThinkingTools
 from agno.tools.crawl4ai import Crawl4aiTools
 
-from tools import cti_tools
+from opencti_tools import cti_tools
 
 
 dotenv.load_dotenv()

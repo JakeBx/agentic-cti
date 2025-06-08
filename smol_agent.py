@@ -1,7 +1,8 @@
 import os
 from smolagents import CodeAgent, OpenAIServerModel, LiteLLMModel, WebSearchTool, VisitWebpageTool, WikipediaSearchTool, LogLevel, tool, GradioUI, InferenceClientModel
 
-from tools import opencti_tools
+from opencti_tools import opencti_tools
+from osint_tools import osint_tools
 
 import dotenv
 dotenv.load_dotenv()
@@ -11,7 +12,7 @@ def flush_memory():
     pass
 
 llm_model = OpenAIServerModel(
-    model_id="deepseek/deepseek-r1-0528:free",
+    model_id="deepseek/deepseek-r1-0528",
     api_base="https://openrouter.ai/api/v1",
     api_key=os.environ["OPENROUTER_API_KEY"],
     temperature=0.01, 
@@ -19,7 +20,7 @@ llm_model = OpenAIServerModel(
 )
 
 
-cti_agent = CodeAgent(
+opencti_agent = CodeAgent(
     model=llm_model,
     tools=[tool(t) for t in opencti_tools],
     verbosity_level=LogLevel.DEBUG,
@@ -27,15 +28,23 @@ cti_agent = CodeAgent(
     description="Can search OpenCTI data for threat intelligence data."
 )
 
+osint_agent = CodeAgent(
+    model=llm_model,
+    tools=[tool(t) for t in osint_tools],
+    verbosity_level=LogLevel.DEBUG,
+    name="Open_Source_Threat_Intelligence_Agent",
+    description="Can search various source for vulnerabilities, exploitations and critical vulnerabilities exploits"
+)
+
 open_source_agent = CodeAgent(
     model=llm_model,
     verbosity_level=LogLevel.DEBUG,
-    tools=[WebSearchTool(), WikipediaSearchTool(), VisitWebpageTool()],
-    name="internet_search",
-    description="Can ssearch the web and browse websites."
+    tools=[WikipediaSearchTool(), VisitWebpageTool()],
+    name="internet_source_agent",
+    description="This agent can search wikipedia and visit webpages."
 )
 
-task_refinement = CodeAgent(
+task_refinement_agent = CodeAgent(
     model=llm_model,
     verbosity_level=LogLevel.DEBUG,
     tools=[],
@@ -47,7 +56,12 @@ managing_agent = CodeAgent(
     model=llm_model,
     tools=[],
     verbosity_level=LogLevel.DEBUG,
-    managed_agents=[cti_agent, open_source_agent]
+    managed_agents=[
+        opencti_agent, 
+        task_refinement_agent,
+        osint_agent,
+        open_source_agent
+    ]
 )
 
 
