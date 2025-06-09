@@ -19,4 +19,4 @@ COPY . .
 EXPOSE 7860
 
 # Run smol_agent.py when the container launches
-CMD ["python", "smol_agent.py"]
+CMD ["python", "dashboard.py"]

@@ -1,23 +1,8 @@
-import os
-import dotenv
-from datetime import datetime as dt
-import json
-import logging
-
-import hydra
-from omegaconf import DictConfig, OmegaConf
+from omegaconf import DictConfig
 
 from smolagents import CodeAgent, OpenAIServerModel, WikipediaSearchTool, tool, LogLevel
-from opencti_tools import opencti_tools
-from osint_tools import osint_tools
-from smol_agent import todays_date
+from tools import opencti_tools, osint_tools, todays_date
 
-dotenv.load_dotenv()
-
-def get_tasks(filename="task.txt"):
-    """Reads tasks from a file, one task per line."""
-    with open(filename, "r") as f:
-        return [line.strip() for line in f if line.strip()]
 
 def create_llm_model(model_id: str, api_key: str, api_base: str = "https://openrouter.ai/api/v1") -> OpenAIServerModel:
     """Creates an instance of OpenAIServerModel."""
@@ -43,7 +28,7 @@ def get_agent_tools(tool_names: list[str] | str) -> list:
         elif name == "wikipedia":
             tools.append(WikipediaSearchTool())
         elif name == "todays_date":
-            tools.append(todays_date)
+            tools.append(tool(todays_date))
         else:
             raise ValueError(f"Unknown tool name: {name}")
     return tools
@@ -86,7 +71,7 @@ def create_agent(cfg: DictConfig, model: OpenAIServerModel):
 
         return CodeAgent(
             model=model,
-            tools=[todays_date],
+            tools=[tool(todays_date)],
             verbosity_level=LogLevel.DEBUG,
             planning_interval=3,
             managed_agents=managed_agents,
@@ -94,55 +79,3 @@ def create_agent(cfg: DictConfig, model: OpenAIServerModel):
         )
     else:
         raise ValueError(f"Unknown agent type: {agent_type}")
-
-@hydra.main(version_base=None, config_path="conf", config_name="config")
-def run_validation(cfg: DictConfig):
-    """
-    Main function to run the validation script.
-    It sets up configurations from hydra, creates agents, and runs tasks.
-    """
-    try:
-        api_key = cfg.api_key
-        if not api_key:
-            raise ValueError("OPENROUTER_API_KEY environment variable not set or passed in config.")
-
-        tasks = get_tasks(cfg.task_file)
-
-        # Look up the model and agent configurations from the libraries
-        model_cfg = cfg.model_lib[cfg.model_name]
-        
-        logging.info(f"--- Starting run for Model: {model_cfg.id}, Agent: {cfg.agent_name} ---")
-
-        model = create_llm_model(model_cfg.id, api_key)
-        agent = create_agent(cfg, model)
-        
-        for i, task in enumerate(tasks):
-            fn = f"{i}-{cfg.model_name}-{agent.name}.json"
-            if fn in os.listdir("reslults"):
-                logging.info(f"task prevoiously complete: {fn}")
-                continue
-            
-            logging.info(f"--- Running task {i+1}/{len(tasks)} ---")
-            logging.info(f"Task: {task}")
-            
-            result = agent.run(task)
-            output = {
-                "model": cfg.model_name,
-                "agent": agent.name,
-                "task": task,
-                "result": result
-            }
-            with open(f"reslults/{i}-{cfg.model_name}-{agent.name}.json", "w") as file:
-                json.dump(output, file, indent=4)
-
-            agent.memory.reset()
-
-        logging.info("--- Validation run finished ---")
-
-        return "Complete"
-    except:
-        return "Incomplete"
-
-
-if __name__ == "__main__":
-    run_validation()
