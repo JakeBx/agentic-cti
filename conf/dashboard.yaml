@@ -1,3 +1,7 @@
+hydra:
+  run:
+    dir: ./logs/${now:%Y-%m-%d}/${hydra.job.name}/${now:%H-%M-%S}
+
 # Default selections (will be overridden by sweeper)
 model_name: qwen_235b
 agent_name: managing_agent

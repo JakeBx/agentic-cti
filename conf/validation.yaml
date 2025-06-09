@@ -7,6 +7,8 @@ defaults:
 
 hydra:
   mode: MULTIRUN
+  sweep:
+    dir: ./logs/${now:%Y-%m-%d}/${hydra.job.name}/${now:%H-%M-%S}
   sweeper:
     params:
       model_name: qwen_235b, qwen_2.5_coder, deepseek_r1
