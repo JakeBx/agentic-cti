@@ -1,0 +1,74 @@
+# Hydra defaults
+# This setup allows running all combinations of models and agents with:
+# python validation.py --multirun
+defaults:
+  - override hydra/launcher: joblib
+  - _self_
+
+hydra:
+  mode: MULTIRUN
+  sweeper:
+    params:
+      model_name: qwen_235b, qwen_2.5_coder, deepseek_r1
+      agent_name: managing_agent, all_task_agent, opencti, osint, wikipedia
+
+# Default selections (will be overridden by sweeper)
+model_name: qwen_235b
+agent_name: managing_agent
+
+# Task file
+task_file: "task.txt"
+
+# API Key from environment variable
+api_key: ${oc.env:OPENROUTER_API_KEY}
+
+# Models library
+model_lib:
+  qwen_235b:
+    id: "qwen/qwen3-235b-a22b"
+  qwen_2.5_coder:
+    id: "qwen/qwen-2.5-coder-32b-instruct"
+  deepseek_r1:
+    id: "deepseek/deepseek-r1-0528"
+
+# Agent definitions library (blueprints for simple agents)
+agent_definitions:
+  opencti:
+    name: "OpenCTI_search"
+    description: "Can search OpenCTI data for threat intelligence data. OpenCTI holds cyber threat intelligence knowledge and observables. It has been created in order to structure, store, organize and visualize technical and non-technical information about cyber threats."
+    tools: "opencti"
+  osint:
+    name: "Open_Source_Threat_Intelligence_Agent"
+    description: "Can search various source for vulnerabilities, exploitations and critical vulnerabilities exploits against NIST CVEs, CISA Known exploits, and Open Threat Intelligence holdings"
+    tools: "osint"
+  wikipedia:
+    name: "wikipedia_agent"
+    description: "This agent can search wikipedia."
+    tools: "wikipedia"
+  refine_task:
+    name: "refine_task"
+    description: "Can consider refining the task provided"
+    tools: "none"
+
+# Agent configurations library
+agent_lib:
+  managing_agent:
+    type: "managing"
+    # The user can modify this list to change the combination of managed agents
+    managed_agents:
+      - "opencti"
+      - "osint"
+      - "wikipedia"
+      - "refine_task"
+  all_task_agent:
+    type: "all_in_one"
+  # Simple agents just refer to a blueprint in the definitions
+  opencti:
+    type: "simple"
+    blueprint: "opencti"
+  osint:
+    type: "simple"
+    blueprint: "osint"
+  wikipedia:
+    type: "simple"
+    blueprint: "wikipedia"

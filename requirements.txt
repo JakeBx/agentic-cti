@@ -3,3 +3,7 @@ pycti
 smolagents[toolkit,openai,gradio]
 pytest
 wikipedia-api
+OTXv2
+nvdlib
+hydra-core
+hydra-joblib-launcher 
