@@ -1,6 +1,6 @@
 dotenv
 pycti
-git+https://github.com/JakeBx/smolagents.git@gradio-reset-memory[toolkit,openai,gradio]
+smolagents[toolkit,openai,gradio]@git+https://github.com/JakeBx/smolagents.git@gradio-reset-memory
 pytest
 wikipedia-api
 OTXv2
