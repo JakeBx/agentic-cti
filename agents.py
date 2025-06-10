@@ -10,7 +10,7 @@ def create_llm_model(model_id: str, api_key: str, api_base: str = "https://openr
         model_id=model_id,
         api_base=api_base,
         api_key=api_key,
-        temperature=0.01,
+        # temperature=0.01,
         max_tokens=10_000,
     )
 

@@ -1,0 +1,73 @@
+# .gitlab-ci.yml
+
+# Define the stages for your CI/CD pipeline
+stages:
+  - build_and_push_docker
+
+# Define the Docker service required for building and pushing images
+# This uses the Docker-in-Docker (dind) service.
+# The 'docker:latest' image is used for the runner environment itself.
+image: docker:latest
+
+services:
+  - docker:dind
+
+# Before any script runs in the job, execute these commands.
+# This section handles logging into the GitLab Container Registry.
+before_script:
+  # Print a message indicating the login attempt
+  - echo "Attempting to log in to GitLab Container Registry..."
+  # Log in to the GitLab Container Registry using predefined CI/CD variables.
+  # CI_REGISTRY is the address of the registry (e.g., registry.gitlab.com).
+  # CI_REGISTRY_USER is 'gitlab-ci-token'.
+  # CI_REGISTRY_PASSWORD holds the unique token for the running job.
+  - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
+
+# Define the job for building and pushing the Docker image
+build_and_push:
+  stage: build_and_push_docker
+  # Rules define when this job should run.
+  # This job will run for commits on the 'main' branch, or for any tags.
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"' # Runs on 'main' branch
+    - if: '$CI_COMMIT_TAG'             # Runs when a tag is pushed
+
+  script:
+    # Define the image name using predefined CI/CD variables.
+    # CI_REGISTRY_IMAGE is the full path to your project's image repository
+    # in the GitLab Container Registry (e.g., registry.gitlab.com/your-group/your-project).
+    # CI_COMMIT_REF_SLUG is a slug-friendly version of the branch or tag name.
+    # CI_COMMIT_SHORT_SHA is the first 8 characters of the commit hash.
+    - IMAGE_TAG_BRANCH="$CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG"
+    - IMAGE_TAG_SHA="$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA"
+    - IMAGE_TAG_LATEST="$CI_REGISTRY_IMAGE:latest"
+
+    # Build the Docker image.
+    # -t: Tags the image. We tag it with the branch/tag name and the short commit SHA.
+    # .: Indicates that the Dockerfile is in the current directory (root of the project).
+    - echo "Building Docker image with tags: $IMAGE_TAG_BRANCH, $IMAGE_TAG_SHA"
+    - docker build -t "$IMAGE_TAG_BRANCH" -t "$IMAGE_TAG_SHA" .
+
+    # Push the Docker image with the branch/tag name.
+    - echo "Pushing image: $IMAGE_TAG_BRANCH"
+    - docker push "$IMAGE_TAG_BRANCH"
+
+    # Push the Docker image with the short commit SHA.
+    - echo "Pushing image: $IMAGE_TAG_SHA"
+    - docker push "$IMAGE_TAG_SHA"
+
+    # Conditionally push the 'latest' tag.
+    # This will tag the image with 'latest' only if the commit is on the 'main' branch.
+    - if [ "$CI_COMMIT_BRANCH" == "main" ]; then
+        echo "Tagging and pushing 'latest' for main branch: $IMAGE_TAG_LATEST";
+        docker tag "$IMAGE_TAG_BRANCH" "$IMAGE_TAG_LATEST";
+        docker push "$IMAGE_TAG_LATEST";
+      fi
+
+  # Cache Docker layers to speed up subsequent builds.
+  # This creates a cache specifically for the Docker build context.
+  cache:
+    key: "$CI_COMMIT_REF_SLUG" # Cache per branch/tag
+    paths:
+      - .docker_cache/ # Directory where Docker build cache will be stored
+    policy: pull-push

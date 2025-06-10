@@ -3,7 +3,7 @@ hydra:
     dir: ./logs/${now:%Y-%m-%d}/${hydra.job.name}/${now:%H-%M-%S}
 
 # Default selections (will be overridden by sweeper)
-model_name: qwen_235b
+model_name: qwen_2.5_coder
 agent_name: managing_agent
 
 # API Key from environment variable
@@ -12,11 +12,11 @@ api_key: ${oc.env:OPENROUTER_API_KEY}
 # Models library
 model_lib:
   qwen_235b:
-    id: "qwen/qwen3-235b-a22b"
+    id: "qwen/qwen3-235b-a22b:free"
   qwen_2.5_coder:
-    id: "qwen/qwen-2.5-coder-32b-instruct"
+    id: "qwen/qwen-2.5-coder-32b-instruct:free"
   deepseek_r1:
-    id: "deepseek/deepseek-r1-0528"
+    id: "deepseek/deepseek-r1-0528:free"
 
 # Agent definitions library (blueprints for simple agents)
 agent_definitions:

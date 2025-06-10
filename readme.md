@@ -61,6 +61,17 @@ The Gradio UI will be available at `http://localhost:7861`.
 
 The Gradio UI will be available at `http://localhost:7861`.
 
+
+## Running the Evaluations
+
+Run the LLM configurations with:
+
+    ```bash
+    python evaluations.py --multirun
+    ```
+
+This will run on all available CPUs. Should be fine.
+
 ## Project Structure
 
 - `agents.py`: Contains the code for creating the agent and its tools.
