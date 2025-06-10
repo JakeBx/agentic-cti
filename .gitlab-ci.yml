@@ -45,24 +45,25 @@ build_and_push:
     # Build the Docker image.
     # -t: Tags the image. We tag it with the branch/tag name and the short commit SHA.
     # .: Indicates that the Dockerfile is in the current directory (root of the project).
-    - echo "Building Docker image with tags: $IMAGE_TAG_BRANCH, $IMAGE_TAG_SHA"
+    # - echo "Building Docker image with tags: $IMAGE_TAG_BRANCH, $IMAGE_TAG_SHA'
     - docker build -t "$IMAGE_TAG_BRANCH" -t "$IMAGE_TAG_SHA" .
 
     # Push the Docker image with the branch/tag name.
-    - echo "Pushing image: $IMAGE_TAG_BRANCH"
+    # - echo "Pushing image: $IMAGE_TAG_BRANCH"
     - docker push "$IMAGE_TAG_BRANCH"
 
     # Push the Docker image with the short commit SHA.
-    - echo "Pushing image: $IMAGE_TAG_SHA"
+    # - echo "Pushing image: $IMAGE_TAG_SHA"
     - docker push "$IMAGE_TAG_SHA"
 
-    # # Conditionally push the 'latest' tag.
-    # # This will tag the image with 'latest' only if the commit is on the 'main' branch.
-    # - if [ "$CI_COMMIT_BRANCH" == "main" ]; then
-    #     echo "Tagging and pushing 'latest' for main branch: $IMAGE_TAG_LATEST";
-    #     docker tag "$IMAGE_TAG_BRANCH" "$IMAGE_TAG_LATEST";
-    #     docker push "$IMAGE_TAG_LATEST";
-    #   fi
+    # Conditionally push the 'latest' tag.
+    # This will tag the image with 'latest' only if the commit is on the 'main' branch.
+    - |
+      if [ "$CI_COMMIT_BRANCH" == "main" ]; then
+        # echo "Tagging and pushing 'latest' for main branch: $IMAGE_TAG_LATEST";
+        docker tag "$IMAGE_TAG_BRANCH" "$IMAGE_TAG_LATEST";
+        docker push "$IMAGE_TAG_LATEST";
+      fi
 
   # Cache Docker layers to speed up subsequent builds.
   # This creates a cache specifically for the Docker build context.
