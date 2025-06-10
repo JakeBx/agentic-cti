@@ -56,13 +56,13 @@ build_and_push:
     - echo "Pushing image: $IMAGE_TAG_SHA"
     - docker push "$IMAGE_TAG_SHA"
 
-    # Conditionally push the 'latest' tag.
-    # This will tag the image with 'latest' only if the commit is on the 'main' branch.
-    - if [ "$CI_COMMIT_BRANCH" == "main" ]; then
-        echo "Tagging and pushing 'latest' for main branch: $IMAGE_TAG_LATEST";
-        docker tag "$IMAGE_TAG_BRANCH" "$IMAGE_TAG_LATEST";
-        docker push "$IMAGE_TAG_LATEST";
-      fi
+    # # Conditionally push the 'latest' tag.
+    # # This will tag the image with 'latest' only if the commit is on the 'main' branch.
+    # - if [ "$CI_COMMIT_BRANCH" == "main" ]; then
+    #     echo "Tagging and pushing 'latest' for main branch: $IMAGE_TAG_LATEST";
+    #     docker tag "$IMAGE_TAG_BRANCH" "$IMAGE_TAG_LATEST";
+    #     docker push "$IMAGE_TAG_LATEST";
+    #   fi
 
   # Cache Docker layers to speed up subsequent builds.
   # This creates a cache specifically for the Docker build context.
