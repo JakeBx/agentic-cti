@@ -5,6 +5,7 @@ hydra:
 # Default selections (will be overridden by sweeper)
 model_name: qwen_235b
 agent_name: managing_agent
+share: False
 
 # API Key from environment variable
 api_key: ${oc.env:OPENROUTER_API_KEY}
