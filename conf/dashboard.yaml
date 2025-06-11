@@ -3,8 +3,8 @@ hydra:
     dir: ./logs/${now:%Y-%m-%d}/${hydra.job.name}/${now:%H-%M-%S}
 
 # Default selections (will be overridden by sweeper)
-model_name: qwen_235b
-agent_name: managing_agent
+model_name: ms_ds_r1
+agent_name: opencti
 share: False
 
 # API Key from environment variable
@@ -18,6 +18,8 @@ model_lib:
     id: "qwen/qwen-2.5-coder-32b-instruct:free"
   deepseek_r1:
     id: "deepseek/deepseek-r1-0528:free"
+  ms_ds_r1:
+    id: "microsoft/mai-ds-r1:free"
 
 # Agent definitions library (blueprints for simple agents)
 agent_definitions:
