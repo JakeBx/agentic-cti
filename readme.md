@@ -1,6 +1,15 @@
-# Threat Intelligence Agent
+# Agentic CTI
 
-This project provides a threat intelligence agent that can be used to query various sources for information about threats, vulnerabilities, and other security-related topics. The agent is built using the `smolagents` library and can be accessed through a Gradio UI.
+An agentic threat intelligence system that orchestrates specialised sub-agents to answer complex CTI queries. A managing `CodeAgent` (powered by [smolagents](https://github.com/huggingface/smolagents)) coordinates three domain agents — OpenCTI, OSINT, and Wikipedia — selecting and delegating to whichever combination is needed to answer the task.
+
+```
+Managing Agent
+├── OpenCTI Agent     — structured CTI: threat actors, TTPs, malware, reports
+├── OSINT Agent       — CVE/NVD, CISA KEV, AlienVault OTX
+└── Wikipedia Agent   — background context on threat actors and techniques
+```
+
+Agent configurations and model selections are managed via [Hydra](https://hydra.cc), making it straightforward to sweep across models and architectures for evaluation.
 
 ## Building and Running the Project
 
@@ -16,7 +25,7 @@ Before running the project, you need to set the following environment variables.
 - `OPENCTI_URL`: The URL of your OpenCTI instance.
 - `OPENCTI_TOKEN`: The token for the OpenCTI API.
 - `ALIENVAULT_API_KEY`: Your API key for AlienVault OTX.
-- `API_KEY`: Your API key for the LLM. The project defaults to using OpenRouter, but you can configure it to use other providers.
+- `OPENROUTER_API_KEY`: Your API key for OpenRouter (used to access LLMs).
 
 Example `.env` file:
 
@@ -24,20 +33,20 @@ Example `.env` file:
 OPENCTI_URL=http://localhost:8080
 OPENCTI_TOKEN=your_opencti_token
 ALIENVAULT_API_KEY=your_alienvault_api_key
-API_KEY=your_llm_api_key
+OPENROUTER_API_KEY=your_llm_api_key
 ```
 
 ### Running with Docker
 
 The easiest way to run the project is with Docker.
 
-1.  Build the Docker image:
+1. Build the Docker image:
 
     ```bash
     docker build -t threat-intel-agent .
     ```
 
-2.  Run the Docker container:
+2. Run the Docker container:
 
     ```bash
     docker run -p 7861:7861 --env-file .env threat-intel-agent
@@ -47,13 +56,13 @@ The Gradio UI will be available at `http://localhost:7861`.
 
 ### Running Locally
 
-1.  Install the required Python packages:
+1. Install the required Python packages:
 
     ```bash
     pip install -r requirements.txt
     ```
 
-2.  Run the dashboard:
+2. Run the dashboard:
 
     ```bash
     python dashboard.py
@@ -62,22 +71,39 @@ The Gradio UI will be available at `http://localhost:7861`.
 The Gradio UI will be available at `http://localhost:7861`.
 
 
-## Running the Evaluations
+## Running Evaluations
 
-Run the LLM configurations with:
+Tasks are defined in `task.txt` (one per line). Each run saves a JSON result to `results/` containing the model name, agent name, raw output, and quality scores.
 
-    ```bash
-    python evaluations.py --multirun
-    ```
+Run a single configuration (defaults to `qwen_2.5_coder` + `managing_agent`):
 
-This will run on all available CPUs. Should be fine.
+```bash
+python evaluations.py
+```
+
+Sweep all model × agent combinations in parallel:
+
+```bash
+python evaluations.py --multirun
+```
+
+The sweep covers `{qwen_235b, qwen_2.5_coder, deepseek_r1}` × `{managing_agent, all_task_agent, opencti, osint, wikipedia}`. Sweep configuration is in `conf/validation.yaml`.
+
+Each result includes a `scores` block with heuristic quality signals (markdown structure, recommendation content, threat actor mentions) to support comparison across runs.
+
+## Running Tests
+
+```bash
+pytest tests/
+```
 
 ## Project Structure
 
-- `agents.py`: Contains the code for creating the agent and its tools.
-- `dashboard.py`: The entry point for the Gradio UI.
-- `Dockerfile`: The Dockerfile for building the project.
-- `requirements.txt`: The Python dependencies for the project.
-- `conf/`: Contains the Hydra configuration files.
-- `tools/`: Contains the tools that the agent can use.
-- `tests/`: Contains the tests for the project.
+- `agents.py`: Agent factory — creates simple, all-in-one, and managing agent configurations.
+- `dashboard.py`: Gradio UI entry point.
+- `evaluations.py`: Evaluation harness; runs tasks against agent/model combinations and scores outputs.
+- `Dockerfile`: Container build.
+- `requirements.txt`: Python dependencies.
+- `conf/`: Hydra configuration files (model library, agent library, sweep parameters).
+- `tools/`: OpenCTI, OSINT, and utility tools available to agents.
+- `tests/`: Unit tests for tools and agent logic.

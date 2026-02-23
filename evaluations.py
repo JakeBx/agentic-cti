@@ -11,6 +11,23 @@ from agents import create_agent, create_llm_model
 
 dotenv.load_dotenv()
 
+def score_output(result: str) -> dict:
+    """
+    Scores agent output on simple quality heuristics.
+    Returns a dict of signal that can be compared across model/agent runs.
+    """
+    if not isinstance(result, str):
+        return {"word_count": 0, "has_markdown_headers": False, "has_recommendations": False, "has_threat_actors": False}
+
+    words = result.split()
+    return {
+        "word_count": len(words),
+        "has_markdown_headers": result.count("\n#") > 0 or result.startswith("#"),
+        "has_recommendations": any(kw in result.lower() for kw in ["recommend", "mitigat", "control", "action"]),
+        "has_threat_actors": any(kw in result.lower() for kw in ["apt", "threat actor", "campaign", "intrusion"]),
+    }
+
+
 def get_tasks(filename="task.txt"):
     """Reads tasks from a file, one task per line."""
     with open(filename, "r") as f:
@@ -41,7 +58,7 @@ def run_validation(cfg: DictConfig):
         for i, task in enumerate(tasks):
             fn = f"{i}-{cfg.model_name}-{agent.name}.json"
             if fn in os.listdir("results"):
-                logging.info(f"task prevoiously complete: {fn}")
+                logging.info(f"task previously complete: {fn}")
                 continue
             
             logging.info(f"--- Running task {i+1}/{len(tasks)} ---")
@@ -52,7 +69,8 @@ def run_validation(cfg: DictConfig):
                 "model": cfg.model_name,
                 "agent": agent.name,
                 "task": task,
-                "result": result
+                "result": result,
+                "scores": score_output(result),
             }
             with open(f"results/{fn}", "w") as file:
                 json.dump(output, file, indent=4)
@@ -62,7 +80,8 @@ def run_validation(cfg: DictConfig):
         logging.info("--- Validation run finished ---")
 
         return "Complete"
-    except:
+    except Exception as e:
+        logging.error(f"Validation run failed: {e}", exc_info=True)
         return "Incomplete"
 
 

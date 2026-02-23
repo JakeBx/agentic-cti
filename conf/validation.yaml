@@ -1,18 +1,19 @@
 # Hydra defaults
-# This setup allows running all combinations of models and agents with:
-# python validation.py --multirun
-# defaults:
-#   - override hydra/launcher: joblib
-#   - _self_
+# Run a single configuration:
+#   python evaluations.py
+# Run all model x agent combinations:
+#   python evaluations.py --multirun
+defaults:
+  - override hydra/launcher: joblib
+  - _self_
 
-# hydra:
-#   mode: MULTIRUN
-#   sweep:
-#     dir: ./logs/${now:%Y-%m-%d}/${hydra.job.name}/${now:%H-%M-%S}
-#   sweeper:
-#     params:
-#       model_name: qwen_235b, qwen_2.5_coder, deepseek_r1
-#       agent_name: managing_agent, all_task_agent, opencti, osint, wikipedia
+hydra:
+  sweep:
+    dir: ./logs/${now:%Y-%m-%d}/${hydra.job.name}/${now:%H-%M-%S}
+  sweeper:
+    params:
+      model_name: qwen_235b, qwen_2.5_coder, deepseek_r1
+      agent_name: managing_agent, all_task_agent, opencti, osint, wikipedia
 
 # Default selections (will be overridden by sweeper)
 model_name: qwen_2.5_coder

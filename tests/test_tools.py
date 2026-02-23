@@ -1,6 +1,6 @@
 import pytest
 from unittest.mock import patch
-from opencti_tools import get_systems, search_analyses, search_techniques, search_threats, search_arsenal
+from tools.opencti_tools import get_systems, search_analyses, search_techniques, search_threats, search_arsenal
 
 @pytest.fixture
 def mock_client():
@@ -35,5 +35,5 @@ def test_get_systems(mock_client):
     result = get_systems()
     
     assert isinstance(result, list)
-    assert len(result) >= 1
+    assert len(result) == 1
     assert isinstance(result[0], dict)
