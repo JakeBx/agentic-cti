@@ -107,4 +107,94 @@ def search_indicator(search_term: str, indicator_type: str) -> dict:
     return otx.get_indicator_details_full(indicator_type_enum, search_term)
 
 
-osint_tools = [search_cves, get_cve, get_all_exploited_vulnerabilities, vulnerabilities_keyword_filter, search_indicator]
+def correlate_systems_with_vulnerabilities(system_names: str) -> list:
+    """
+    Cross-references a list of system names or vendor/product keywords against the
+    CISA Known Exploited Vulnerabilities list and NIST NVD to produce a prioritised
+    remediation list for a specific asset inventory.
+
+    Each result includes KEV status, CVSS score, and remediation due date where available.
+    Results are sorted: KEV entries first (by due date), then by CVSS score descending.
+
+    Args:
+        system_names (str): Comma-separated system names, vendor names, or product keywords
+            to search for (e.g. "Microsoft Windows, Splunk, Palo Alto GlobalProtect").
+
+    Returns:
+        list: Prioritised list of dicts, each with keys:
+            cveID, vulnerabilityName, product, vendorProject, shortDescription,
+            cvss_score, kev_status, kev_due_date, kev_ransomware_use.
+    """
+    keywords = [k.strip() for k in system_names.split(",") if k.strip()]
+
+    kev_list = get_all_exploited_vulnerabilities()
+    kev_by_cve = {v["cveID"]: v for v in kev_list}
+
+    seen_cves: set = set()
+    results = []
+
+    for keyword in keywords:
+        # Search CISA KEV for this keyword
+        kev_matches = vulnerabilities_keyword_filter(keyword)
+        for vuln in kev_matches:
+            cve_id = vuln["cveID"]
+            if cve_id in seen_cves:
+                continue
+            seen_cves.add(cve_id)
+            nvd_data = nvdlib.searchCVE(cveId=cve_id)
+            cvss_score = None
+            if nvd_data:
+                cve_obj = nvd_data[0]
+                if hasattr(cve_obj, "score") and cve_obj.score:
+                    cvss_score = cve_obj.score[1]
+            results.append({
+                "cveID": cve_id,
+                "vulnerabilityName": vuln.get("vulnerabilityName", ""),
+                "product": vuln.get("product", ""),
+                "vendorProject": vuln.get("vendorProject", ""),
+                "shortDescription": vuln.get("shortDescription", ""),
+                "cvss_score": cvss_score,
+                "kev_status": "Known Exploited",
+                "kev_due_date": vuln.get("dueDate", ""),
+                "kev_ransomware_use": vuln.get("knownRansomwareCampaignUse", "Unknown"),
+            })
+
+        # Also search NVD for any additional CVEs not already in KEV results
+        nvd_matches = nvdlib.searchCVE(keywordSearch=keyword, limit=10)
+        for cve_obj in nvd_matches:
+            cve_id = cve_obj.id
+            if cve_id in seen_cves:
+                continue
+            seen_cves.add(cve_id)
+            cvss_score = None
+            if hasattr(cve_obj, "score") and cve_obj.score:
+                cvss_score = cve_obj.score[1]
+            kev_entry = kev_by_cve.get(cve_id)
+            results.append({
+                "cveID": cve_id,
+                "vulnerabilityName": cve_obj.id,
+                "product": keyword,
+                "vendorProject": "",
+                "shortDescription": cve_obj.descriptions[0].value if cve_obj.descriptions else "",
+                "cvss_score": cvss_score,
+                "kev_status": "Known Exploited" if kev_entry else "Not in KEV",
+                "kev_due_date": kev_entry.get("dueDate", "") if kev_entry else "",
+                "kev_ransomware_use": kev_entry.get("knownRansomwareCampaignUse", "Unknown") if kev_entry else "Unknown",
+            })
+
+    # Sort: KEV entries first by due date, then non-KEV by CVSS descending
+    kev_entries = [r for r in results if r["kev_status"] == "Known Exploited"]
+    non_kev = [r for r in results if r["kev_status"] != "Known Exploited"]
+    kev_entries.sort(key=lambda x: x["kev_due_date"] or "")
+    non_kev.sort(key=lambda x: x["cvss_score"] or 0, reverse=True)
+    return kev_entries + non_kev
+
+
+osint_tools = [
+    search_cves,
+    get_cve,
+    get_all_exploited_vulnerabilities,
+    vulnerabilities_keyword_filter,
+    search_indicator,
+    correlate_systems_with_vulnerabilities,
+]

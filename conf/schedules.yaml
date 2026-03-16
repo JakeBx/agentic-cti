@@ -1,0 +1,46 @@
+hydra:
+  run:
+    dir: ./logs/${now:%Y-%m-%d}/${hydra.job.name}/${now:%H-%M-%S}
+
+# API key from environment
+api_key: ${oc.env:OPENROUTER_API_KEY}
+
+# Output directory for scheduled briefing markdown files
+output_dir: reports/
+
+# Scheduled briefing definitions
+# cron format: "minute hour day_of_month month day_of_week"
+schedules:
+  - name: weekly_threat_brief
+    cron: "0 8 * * MON"
+    model: ms_ds_r1
+    agent: managing_agent
+    task: >
+      Generate a weekly threat intelligence briefing covering the most significant threats
+      from the past 7 days. Focus on active threat actors, critical vulnerabilities with
+      known exploitation, and key indicators of compromise. Provide an executive summary,
+      top 3-5 threats with severity assessment, a summary of relevant TTPs mapped to
+      MITRE ATT&CK, and prioritised defensive recommendations. Format as professional
+      markdown suitable for a security leadership audience.
+
+  - name: daily_kev_digest
+    cron: "0 7 * * *"
+    model: ms_ds_r1
+    agent: osint
+    task: >
+      Retrieve the latest CISA Known Exploited Vulnerabilities added in the past 24 hours.
+      For each new entry, provide the CVE ID, affected vendor and product, a brief description
+      of the vulnerability, CVSS score if available, and the remediation due date.
+      Format as a concise markdown table followed by brief analyst commentary on the
+      highest-severity entries.
+
+  - name: monthly_threat_actor_review
+    cron: "0 9 1 * *"
+    model: qwen_235b
+    agent: managing_agent
+    task: >
+      Generate a monthly review of the top threat actors observed in the past 30 days.
+      For each actor, summarise recent campaigns, targeted sectors, primary TTPs, and
+      any shifts in tactics or targeting since last month. Include an ATT&CK Navigator
+      layer for the most active actor. Provide strategic recommendations for defensive
+      posture improvements. Format as a detailed markdown report.

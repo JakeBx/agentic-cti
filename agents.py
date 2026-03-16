@@ -1,7 +1,7 @@
 from omegaconf import DictConfig
 
 from smolagents import CodeAgent, OpenAIServerModel, WikipediaSearchTool, tool, LogLevel
-from tools import opencti_tools, osint_tools, todays_date
+from tools import opencti_tools, opencti_write_tools, osint_tools, attack_tools, todays_date
 
 
 def create_llm_model(model_id: str, api_key: str, api_base: str = "https://openrouter.ai/api/v1") -> OpenAIServerModel:
@@ -23,8 +23,12 @@ def get_agent_tools(tool_names: list[str] | str) -> list:
     for name in tool_names:
         if name == "opencti":
             tools.extend([tool(t) for t in opencti_tools])
+        elif name == "opencti_write":
+            tools.extend([tool(t) for t in opencti_write_tools])
         elif name == "osint":
             tools.extend([tool(t) for t in osint_tools])
+        elif name == "attack":
+            tools.extend([tool(t) for t in attack_tools])
         elif name == "wikipedia":
             tools.append(WikipediaSearchTool())
         elif name == "todays_date":

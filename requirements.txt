@@ -6,4 +6,7 @@ wikipedia-api
 OTXv2
 nvdlib
 hydra-core
-hydra-joblib-launcher 
+hydra-joblib-launcher
+fastapi
+uvicorn[standard]
+apscheduler
