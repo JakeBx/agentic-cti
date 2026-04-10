@@ -1,0 +1,68 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.backends.legacy:build"
+
+# ---------------------------------------------------------------------------
+# Project metadata
+# ---------------------------------------------------------------------------
+[project]
+name = "agentic-cti"
+version = "0.1.0"
+description = "Agentic threat intelligence platform using smolagents and OpenCTI"
+readme = "readme.md"
+requires-python = ">=3.11"
+
+# Runtime dependencies (mirrors requirements.txt — requirements.txt is still
+# used by Docker / pip install -r for compatibility)
+dependencies = [
+    "python-dotenv",
+    "pycti",
+    "smolagents[toolkit,openai,gradio]",
+    "wikipedia-api",
+    "OTXv2",
+    "nvdlib",
+    "hydra-core",
+    "hydra-joblib-launcher",
+    "fastapi",
+    "uvicorn[standard]",
+    "apscheduler",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+    "pre-commit",
+]
+
+# ---------------------------------------------------------------------------
+# pytest
+# ---------------------------------------------------------------------------
+[tool.pytest.ini_options]
+# Add the project root to sys.path so tests can import top-level modules
+# (agents, tools, evaluations) without a manual conftest.py path hack.
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-v"
+
+# ---------------------------------------------------------------------------
+# ruff (linter + formatter)
+# ---------------------------------------------------------------------------
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "UP",  # pyupgrade
+    "B",   # flake8-bugbear
+]
+ignore = [
+    "E501",  # line too long — handled by formatter
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["tools", "agents", "evaluations", "api", "scheduler"]

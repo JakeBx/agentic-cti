@@ -2,16 +2,27 @@ import os
 from typing import List, Dict, Any
 from pycti import OpenCTIApiClient
 
-
-client = OpenCTIApiClient(
-    url=os.environ.get("OPENCTI_URL"), 
-    token=os.environ.get("OPENCTI_TOKEN"),
-    custom_headers="Request-Timeout:600"    
-)
+_client = None
 
 
-def _filter_factory(entity_types: List[str]):
-    """Creates a filter for a list of entity types."""
+def _get_client() -> OpenCTIApiClient:
+    """Lazy factory: returns a module-level singleton OpenCTIApiClient.
+
+    The client is created on first call, not at import time, so importing this
+    module never triggers a network connection or reads env-vars prematurely.
+    """
+    global _client
+    if _client is None:
+        _client = OpenCTIApiClient(
+            url=os.environ.get("OPENCTI_URL"),
+            token=os.environ.get("OPENCTI_TOKEN"),
+            custom_headers="Request-Timeout:600",
+        )
+    return _client
+
+
+def _build_filter(entity_types: List[str]) -> Dict:
+    """Builds and returns a filter dict for a list of entity types."""
     return {
             "mode": "and",
             "filters": [
@@ -60,9 +71,8 @@ def search_analyses(search_term: str, max_results: int = 50, n_days: int = 30) -
     Returns:
         List[dict]: A list of dictionaries with entity details, including entity_type.
     """
-    # Get Notes
-    analyses_filters = _filter_factory(entity_types=["Note", "Report"])
-    analyses_results = client.stix_core_object.list(search=search_term, first=max_results, filters=analyses_filters)
+    analyses_filters = _build_filter(entity_types=["Note", "Report"])
+    analyses_results = _get_client().stix_core_object.list(search=search_term, first=max_results, filters=analyses_filters)
 
     analyses_keys = ['name', 'description', 'entity_type', 'externalReferences', 'last_seen', 'url']
 
@@ -82,8 +92,8 @@ def search_threats(search_term: str, max_results: int = 50) -> List[Dict[str, An
     """
     limit = min(1_000, max_results)
     entity_types = ["Intrusion-Set", "Campaign"]
-    filters = _filter_factory(entity_types=entity_types)
-    results = client.stix_core_object.list(search=search_term, first=limit, filters=filters)
+    filters = _build_filter(entity_types=entity_types)
+    results = _get_client().stix_core_object.list(search=search_term, first=limit, filters=filters)
     
     keys = ['name', 'description', 'entity_type', 'externalReferences']
     return _postprocess(results, keys)
@@ -102,8 +112,8 @@ def search_techniques(search_term: str, max_results: int = 50) -> List[Dict[str,
     """
     limit = min(1_000, max_results)
     entity_types = ["Attack-Pattern", "Course-Of-Action"]
-    filters = _filter_factory(entity_types=entity_types)
-    results = client.stix_core_object.list(search=search_term, first=limit, filters=filters)
+    filters = _build_filter(entity_types=entity_types)
+    results = _get_client().stix_core_object.list(search=search_term, first=limit, filters=filters)
     
     keys = ['name', 'description', 'entity_type', 'externalReferences']
     return _postprocess(results, keys)
@@ -122,8 +132,8 @@ def search_arsenal(search_term: str, max_results: int = 50) -> List[Dict[str, An
     """
     limit = min(1_000, max_results)
     entity_types = ["Malware", "Tool", "Vulnerability"]
-    filters = _filter_factory(entity_types=entity_types)
-    results = client.stix_core_object.list(search=search_term, first=limit, filters=filters)
+    filters = _build_filter(entity_types=entity_types)
+    results = _get_client().stix_core_object.list(search=search_term, first=limit, filters=filters)
     
     keys = ['name', 'description', 'entity_type', 'externalReferences']
     return _postprocess(results, keys)
@@ -138,8 +148,8 @@ def get_systems() -> List[Dict[str, Any]]:
     Returns:
         List[Dict[str, Any]]: A list of dictionaries with system details.
     """
-    filters = _filter_factory(entity_types=["System"])
-    results = client.stix_core_object.list(search="", first=50, filters=filters)
+    filters = _build_filter(entity_types=["System"])
+    results = _get_client().stix_core_object.list(search="", first=50, filters=filters)
     
     keys = ['name', 'description', 'entity_type', 'externalReferences']
     return _postprocess(results, keys)
@@ -149,5 +159,6 @@ opencti_tools = [
     search_analyses,
     search_threats,
     search_techniques,
+    search_arsenal,
     get_systems,
 ]

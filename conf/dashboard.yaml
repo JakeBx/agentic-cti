@@ -27,10 +27,18 @@ agent_definitions:
     name: "OpenCTI_search"
     description: "Can search OpenCTI data for threat intelligence data. OpenCTI holds cyber threat intelligence knowledge and observables. It has been created in order to structure, store, organize and visualize technical and non-technical information about cyber threats."
     tools: "opencti"
+  opencti_writer:
+    name: "OpenCTI_writer"
+    description: "Can persist intelligence back into OpenCTI by creating Reports, Notes, Indicators (IOCs), and Relationships between objects. Use this agent to save synthesised threat intelligence so it is available to the broader team."
+    tools: "opencti_write"
   osint:
     name: "Open_Source_Threat_Intelligence_Agent"
-    description: "Can search various source for vulnerabilities, exploitations and critical vulnerabilities exploits against NIST CVEs, CISA Known exploits, and Open Threat Intelligence holdings"
+    description: "Can search various source for vulnerabilities, exploitations and critical vulnerabilities exploits against NIST CVEs, CISA Known exploits, and Open Threat Intelligence holdings. Can also cross-reference asset inventories against vulnerability databases for prioritised remediation lists."
     tools: "osint"
+  attack:
+    name: "ATT&CK_Navigator_Agent"
+    description: "Can generate MITRE ATT&CK Navigator layer JSON files for named threat actors or search terms by querying OpenCTI for associated Attack-Pattern objects. The output can be imported directly into the ATT&CK Navigator to visualise technique coverage and defensive gaps."
+    tools: "attack"
   wikipedia:
     name: "wikipedia_agent"
     description: "This agent can search wikipedia."
@@ -47,7 +55,9 @@ agent_lib:
     # The user can modify this list to change the combination of managed agents
     managed_agents:
       - "opencti"
+      - "opencti_writer"
       - "osint"
+      - "attack"
       - "wikipedia"
       - "refine_task"
   all_task_agent:
@@ -56,9 +66,15 @@ agent_lib:
   opencti:
     type: "simple"
     blueprint: "opencti"
+  opencti_writer:
+    type: "simple"
+    blueprint: "opencti_writer"
   osint:
     type: "simple"
     blueprint: "osint"
+  attack:
+    type: "simple"
+    blueprint: "attack"
   wikipedia:
     type: "simple"
     blueprint: "wikipedia"

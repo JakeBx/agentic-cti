@@ -1,9 +1,13 @@
 dotenv
 pycti
-smolagents[toolkit,openai,gradio]@git+https://github.com/JakeBx/smolagents.git@gradio-reset-memory
+smolagents[toolkit,openai,gradio]
 pytest
+pre-commit
 wikipedia-api
 OTXv2
 nvdlib
 hydra-core
-hydra-joblib-launcher 
+hydra-joblib-launcher
+fastapi
+uvicorn[standard]
+apscheduler
