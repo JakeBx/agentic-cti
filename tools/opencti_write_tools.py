@@ -4,7 +4,7 @@ from typing import Any, Dict, Optional
 
 from pycti import OpenCTIApiClient
 
-from .opencti_tools import get_client
+from .opencti_tools import _get_client
 
 # Standard OpenCTI TLP marking definition IDs (STIX 2.1 spec)
 _TLP_IDS = {
@@ -49,7 +49,7 @@ def create_report(
         report_types = ["threat-report"]
 
     published = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    result = get_client().report.create(
+    result = _get_client().report.create(
         name=name,
         description=content,
         report_types=report_types,
@@ -78,7 +78,7 @@ def create_note(
     Returns:
         Dict[str, Any]: The created note object with its OpenCTI ID.
     """
-    result = get_client().note.create(
+    result = _get_client().note.create(
         attribute_abstract=abstract or content[:120],
         content=content,
         objectMarkingIds=[_tlp_id(tlp_level)],
@@ -115,7 +115,7 @@ def create_indicator(
     if pattern_type not in valid_types:
         raise ValueError(f"Invalid pattern_type '{pattern_type}'. Valid: {valid_types}")
 
-    result = get_client().indicator.create(
+    result = _get_client().indicator.create(
         name=name,
         description=description,
         pattern=pattern,
@@ -152,7 +152,7 @@ def create_relationship(
     Returns:
         Dict[str, Any]: The created relationship with its OpenCTI ID.
     """
-    result = get_client().stix_core_relationship.create(
+    result = _get_client().stix_core_relationship.create(
         fromId=from_id,
         toId=to_id,
         relationship_type=relationship_type,

@@ -1,11 +1,13 @@
 import pytest
 from unittest.mock import MagicMock, patch
 
-from agents import get_agent_tools, create_agent
+from agents import get_agent_tools, create_agent, _BUILDERS
 from evaluations import score_output
 
 
-# --- get_agent_tools ---
+# ---------------------------------------------------------------------------
+# get_agent_tools
+# ---------------------------------------------------------------------------
 
 def test_get_agent_tools_none_returns_empty():
     """'none' as a tool name should return an empty list without error."""
@@ -19,7 +21,16 @@ def test_get_agent_tools_unknown_raises():
         get_agent_tools(["not_a_real_tool"])
 
 
-# --- create_agent ---
+# ---------------------------------------------------------------------------
+# create_agent — _BUILDERS registry
+# ---------------------------------------------------------------------------
+
+def test_builders_registry_contains_all_types():
+    """The _BUILDERS registry must contain all three expected agent types."""
+    assert "simple" in _BUILDERS
+    assert "all_in_one" in _BUILDERS
+    assert "managing" in _BUILDERS
+
 
 def test_create_agent_unknown_type_raises():
     """An unrecognised agent type in config should raise ValueError."""
@@ -31,7 +42,9 @@ def test_create_agent_unknown_type_raises():
         create_agent(cfg, MagicMock())
 
 
-# --- score_output ---
+# ---------------------------------------------------------------------------
+# score_output
+# ---------------------------------------------------------------------------
 
 def test_score_output_well_formed_report():
     """A markdown report with headers and recommendations should score positively."""
