@@ -17,6 +17,18 @@ def create_llm_model(model_id: str, api_key: str, api_base: str = "https://openr
     )
 
 
+# Registry: maps a tool-set name to a factory that returns a list of tool instances.
+# Adding a new tool group = one dict entry.
+_TOOL_REGISTRY: dict[str, Callable[[], list]] = {
+    "opencti":       lambda: [tool(t) for t in opencti_tools],
+    "opencti_write": lambda: [tool(t) for t in opencti_write_tools],
+    "osint":         lambda: [tool(t) for t in osint_tools],
+    "attack":        lambda: [tool(t) for t in attack_tools],
+    "wikipedia":     lambda: [WikipediaSearchTool()],
+    "todays_date":   lambda: [tool(todays_date)],
+}
+
+
 def get_agent_tools(tool_names: list[str] | str) -> list:
     """Gets the tool instances from their names."""
     if isinstance(tool_names, str):
@@ -24,20 +36,10 @@ def get_agent_tools(tool_names: list[str] | str) -> list:
 
     tools = []
     for name in tool_names:
-        if name == "opencti":
-            tools.extend([tool(t) for t in opencti_tools])
-        elif name == "opencti_write":
-            tools.extend([tool(t) for t in opencti_write_tools])
-        elif name == "osint":
-            tools.extend([tool(t) for t in osint_tools])
-        elif name == "attack":
-            tools.extend([tool(t) for t in attack_tools])
-        elif name == "wikipedia":
-            tools.append(WikipediaSearchTool())
-        elif name == "todays_date":
-            tools.append(tool(todays_date))
-        else:
+        factory = _TOOL_REGISTRY.get(name)
+        if factory is None:
             raise ValueError(f"Unknown tool name: {name}")
+        tools.extend(factory())
     return tools
 
 
@@ -104,3 +106,4 @@ def create_agent(cfg: DictConfig, model: OpenAIServerModel) -> CodeAgent:
     if builder is None:
         raise ValueError(f"Unknown agent type: {agent_cfg.type}")
     return builder(cfg, agent_cfg, model)
+
