@@ -56,6 +56,7 @@ jobs:
         id: tags
         run: |
           REGISTRY="ghcr.io/${{ github.repository }}"
+          REGISTRY="${REGISTRY,,}"   # lowercase required by OCI registry spec
           REF_SLUG="${GITHUB_REF_NAME//\//-}"   # replace '/' with '-' for branch names
           SHORT_SHA="${GITHUB_SHA::8}"
 
